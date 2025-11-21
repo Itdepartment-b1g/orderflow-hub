@@ -3,9 +3,10 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { UsersRound, UserPlus, TrendingUp } from 'lucide-react';
+import { UsersRound, UserPlus, TrendingUp, UserMinus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -22,13 +23,21 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 interface TeamMember {
   id: string;
   name: string;
   email: string;
   role: string;
-  team: string;
+  team: string | null;
   city: string;
 }
 
@@ -40,6 +49,11 @@ interface Team {
   city: string;
   members: TeamMember[];
 }
+
+const DEMO_MEMBERS_NO_TEAM: TeamMember[] = [
+  { id: '11', name: 'David Unassigned', email: 'david@acme.com', role: 'mobile_sales', team: null, city: 'Chicago' },
+  { id: '12', name: 'Emma Sales', email: 'emma@acme.com', role: 'mobile_sales', team: null, city: 'New York' },
+];
 
 const DEMO_TEAMS: Team[] = [
   {
@@ -70,6 +84,7 @@ const DEMO_TEAMS: Team[] = [
 export default function TeamManagement() {
   const { toast } = useToast();
   const [teams] = useState<Team[]>(DEMO_TEAMS);
+  const [unassignedMembers] = useState<TeamMember[]>(DEMO_MEMBERS_NO_TEAM);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [isPromoteDialogOpen, setIsPromoteDialogOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
@@ -77,7 +92,7 @@ export default function TeamManagement() {
   const handleAssign = () => {
     toast({
       title: 'Member assigned',
-      description: 'The mobile sales has been assigned to the team.',
+      description: 'The user has been assigned to the team.',
     });
     setIsAssignDialogOpen(false);
   };
@@ -88,6 +103,13 @@ export default function TeamManagement() {
       description: `${member.name} has been promoted to ${newRole}.`,
     });
     setIsPromoteDialogOpen(false);
+  };
+
+  const handleUnassign = (member: TeamMember) => {
+    toast({
+      title: 'Member unassigned',
+      description: `${member.name} has been removed from their team.`,
+    });
   };
 
   const getRoleBadge = (role: string) => {
